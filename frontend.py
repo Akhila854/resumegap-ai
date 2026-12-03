@@ -1,8 +1,16 @@
+import os
 import streamlit as st
 import requests
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
-API_URL = "http://127.0.0.1:8000/analyze"
+try:
+    API_URL = st.secrets["API_URL"]
+except (KeyError, StreamlitSecretNotFoundError):
+    API_URL = os.getenv(
+        "API_URL",
+        "http://127.0.0.1:8000/analyze"
+    )
 
 
 st.set_page_config(

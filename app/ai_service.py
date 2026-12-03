@@ -5,12 +5,12 @@ import re
 
 from dotenv import load_dotenv
 from groq import Groq
+from difflib import SequenceMatcher
 
 from app.evidence import (
     extract_resume_evidence,
     validate_evidence,
 )
-
 
 load_dotenv()
 
@@ -39,18 +39,30 @@ def contains_unsupported_terms(
     """Flag selected important terms added by the AI."""
 
     important_terms = [
-        "imbalanced",
-        "balanced",
-        "production",
-        "deployed",
-        "optimized",
-        "real-time",
-        "real time",
-        "scalable",
-        "automated",
-        "enterprise",
-        "end-to-end",
-    ]
+    "imbalanced",
+    "balanced",
+    "production",
+    "deployed",
+    "deployment",
+    "optimized",
+    "optimization",
+    "real-time",
+    "real time",
+    "scalable",
+    "automated",
+    "automation",
+    "enterprise",
+    "end-to-end",
+    "containerization",
+    "containerized",
+    "remediation",
+    "orchestration",
+    "orchestrates",
+    "similarity search",
+    "vector search",
+    "pipeline",
+    "leadership",
+]
 
     original = original_text.lower()
     improved = improved_text.lower()
@@ -66,14 +78,25 @@ def is_meaningful_improvement(
     original_text: str,
     improved_text: str,
 ) -> bool:
-    """Reject suggestions that are identical after normalization."""
+    """Reject unchanged and overly similar rewrites."""
 
-    normalize = lambda text: re.sub(
-        r"\W+", "", text.lower()
-    )
+    def normalize(text: str) -> list[str]:
+        return re.findall(r"\b\w+\b", text.lower())
 
-    return normalize(original_text) != normalize(improved_text)
+    original = normalize(original_text)
+    improved = normalize(improved_text)
 
+    if not original or not improved:
+        return False
+
+    similarity = SequenceMatcher(
+        None,
+        original,
+        improved,
+    ).ratio()
+
+    # Reject rewrites that are too similar.
+    return similarity < 0.75
 
 def improve_resume_bullets(resume_text: str) -> list[dict]:
     api_key = os.getenv("GROQ_API_KEY")
@@ -89,32 +112,75 @@ def improve_resume_bullets(resume_text: str) -> list[dict]:
     client = Groq(api_key=api_key)
 
     prompt = f"""
-You are a careful resume writing assistant.
+You are an expert resume editor helping early-career AI and
+software engineering candidates.
 
-Improve existing resume sentences using only facts explicitly
-stated in the supplied evidence.
+Your task is to improve existing experience and project
+bullet points using only the supplied resume evidence.
 
-STRICT RULES:
-1. Never invent metrics, numbers, tools, achievements or outcomes.
-2. Never invent job responsibilities.
-3. Do not imply professional experience if only project experience exists.
-4. Preserve the original meaning.
-5. Improve grammar, clarity and professional wording only.
-6. Every suggestion must reference its original evidence_id.
-7. Skip sentences that cannot be safely improved.
-8. Return no more than 5 improved bullets.
+QUALITY REQUIREMENTS:
 
-Original resume evidence:
+1. Every suggestion must provide a meaningful improvement, not merely replace one verb with a synonym.
+2. Improve sentence structure, clarity, specificity, or readability.
+3. Preserve all original metrics, technical details, and factual meaning.
+4. Do not rewrite an already clear and professional bullet just to make a change.
+5. If a bullet is already strong, skip it.
+6. Prefer returning 1-3 high-quality suggestions over 5 superficial suggestions.
+7. Do not change words merely to create a different-sounding sentence.
+8. A suggestion must make the original bullet noticeably clearer,
+   more concise, or better structured. If it does not, skip it.
+9. Do not replace technical terms with synonyms unless the replacement
+   improves precision.
+
+STRICT FACTUAL RULES:
+
+1. Never invent metrics, numbers, percentages, or dates.
+2. Never invent tools, frameworks, technologies, or skills.
+3. Never invent responsibilities, projects, or outcomes.
+4. Never claim deployment, optimization, automation,
+   production experience, or leadership unless explicitly
+   supported by the evidence.
+5. Never imply professional experience when the evidence
+   describes only academic or personal projects.
+6. Do not exaggerate the candidate's level of ownership.
+7. Every improved bullet must reference a valid evidence_id.
+8. Use only the supplied evidence. Do not combine facts
+   from separate evidence items.
+
+WHAT TO SKIP:
+
+- Career objectives and job-seeking statements.
+- Short professional identity statements.
+- Education or qualification fragments that do not describe
+  an accomplishment or meaningful activity.
+- Incomplete statements.
+- Sentences that cannot be meaningfully improved without
+  adding new information.
+
+IMPORTANT:
+A shorter output is better than an invented achievement.
+If a sentence has no meaningful improvement, skip it.
+Do not rewrite a sentence just to replace a word with
+a synonym.
+
+Return no more than 5 improved bullets.
+
+Resume evidence:
 {json.dumps(evidence, indent=2)}
 
-Return this JSON structure:
+Return valid JSON in this exact structure:
 {{
     "improved_bullets": [
         {{
             "evidence_id": "R1",
-            "improved_text": "Improved bullet point"
+            "improved_text": "Meaningfully improved resume bullet"
         }}
     ]
+}}
+
+If no evidence can be meaningfully improved, return:
+{{
+    "improved_bullets": []
 }}
 """
 
@@ -166,7 +232,6 @@ Return this JSON structure:
         for item in evidence
     }
 
-    
     for bullet in bullets[:5]:
         if not isinstance(bullet, dict):
             continue
@@ -188,10 +253,15 @@ Return this JSON structure:
         if not validate_evidence(evidence_id, evidence):
             continue
 
-        # Retrieve the original sentence before validation.
         original_text = evidence_by_id[evidence_id]
 
         if contains_unsupported_numbers(
+            original_text,
+            improved_text,
+        ):
+            continue
+
+        if contains_unsupported_terms(
             original_text,
             improved_text,
         ):

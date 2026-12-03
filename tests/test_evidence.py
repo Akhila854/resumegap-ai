@@ -58,3 +58,22 @@ def test_accepts_complete_resume_bullet():
     assert not is_likely_truncated(
         "Built a ticket classification application using Python"
     )
+
+def test_detects_incomplete_imbalanced_dataset_phrase():
+    sentence = (
+        "Developed a text classifier, achieving "
+        "99.2% weighted F1 on 1,320 imbalanced"
+    )
+
+    assert is_likely_truncated(sentence)
+
+def test_detects_incomplete_controlled_phrase():
+    assert is_likely_truncated(
+        "Built a FastAPI copilot that manages controlled"
+    )
+
+
+def test_detects_incomplete_feature_engineering_phrase():
+    assert is_likely_truncated(
+        "Built a churn prediction pipeline, including preprocessing, feature engineering"
+    )

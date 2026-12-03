@@ -15,6 +15,9 @@ def is_likely_truncated(sentence: str) -> bool:
         r"using|including|such as|versus|vs\.?)$"
         r"|\b(?:one|two|three|four|five|six|seven|eight|nine|"
         r"ten|\d+)[- ]year$"
+        r"|\bon\s+\d[\d,]*(?:\.\d+)?\s+imbalanced$"
+        r"|\bcontrolled$"
+        r"|\bfeature engineering$"
     )
 
     return bool(re.search(unfinished_endings, text, re.IGNORECASE))

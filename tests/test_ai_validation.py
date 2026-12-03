@@ -12,9 +12,18 @@ def test_rejects_unchanged_bullet():
 
 
 def test_accepts_changed_bullet():
+    original = (
+        "Created REST APIs using FastAPI."
+    )
+
+    improved = (
+        "Used FastAPI to build REST endpoints "
+        "for the application."
+    )
+
     assert is_meaningful_improvement(
-        "Created REST APIs using FastAPI.",
-        "Developed REST APIs using FastAPI.",
+        original,
+        improved,
     )
 
 def test_rejects_invented_percentage():
@@ -57,3 +66,34 @@ def test_allows_rewrite_without_unsupported_terms():
     improved = "Developed a text classification tool using Python."
 
     assert not contains_unsupported_terms(original, improved)
+
+def test_rejects_unsupported_containerization_claim():
+    original = "Added Docker and GitHub Actions CI."
+    improved = (
+        "Added Docker containerization and GitHub Actions CI."
+    )
+
+    assert contains_unsupported_terms(original, improved)
+
+
+def test_rejects_unsupported_remediation_claim():
+    original = "Built a FastAPI copilot that manages incidents."
+    improved = (
+        "Built a FastAPI copilot that orchestrates "
+        "automated remediation."
+    )
+
+    assert contains_unsupported_terms(original, improved)
+
+def test_rejects_superficial_synonym_rewrite():
+    original = (
+        "Compared four classifiers using five-fold "
+        "cross-validation."
+    )
+
+    improved = (
+        "Evaluated four classifiers using five-fold "
+        "cross-validation."
+    )
+
+    assert not is_meaningful_improvement(original, improved)
