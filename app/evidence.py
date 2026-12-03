@@ -2,6 +2,7 @@
 import re
 
 
+
 def is_likely_truncated(sentence: str) -> bool:
     """
     Identify common signs that a resume sentence
@@ -20,7 +21,20 @@ def is_likely_truncated(sentence: str) -> bool:
         r"|\bfeature engineering$"
     )
 
-    return bool(re.search(unfinished_endings, text, re.IGNORECASE))
+    # Detect short, incomplete phrases beginning with a
+    # relational verb that requires missing context.
+    unfinished_starts = (
+        r"^(?:mapped|converted|translated|linked|connected|"
+        r"matched|aligned|associated)\s+to\b"
+    )
+
+    if re.search(unfinished_endings, text, re.IGNORECASE):
+        return True
+
+    if re.search(unfinished_starts, text, re.IGNORECASE):
+        return True
+
+    return False
 
 
 def extract_resume_evidence(resume_text: str) -> list[dict]:

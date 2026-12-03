@@ -1,48 +1,140 @@
 
 import re
 
-# Canonical skill names mapped to their accepted variations.
+# Technical skills and their accepted variations.
+# Scope: AI/ML, software engineering, cloud, DevOps and data engineering.
+
 SKILL_ALIASES = {
+    # Programming languages
     "python": ["python"],
-"sql": ["sql"],
-"pandas": ["pandas"],
-"numpy": ["numpy"],
-"git": ["git"],
+    "java": ["java"],
+    "c++": ["c++"],
+    "c#": ["c#"],
+    "javascript": ["javascript", "js"],
+    "typescript": ["typescript", "ts"],
+    "go": ["golang"],
+    "rust": ["rust"],
+    "php": ["php"],
+    "ruby": ["ruby"],
+    "r programming": ["r programming", "r language"],
+    "sql": ["sql"],
 
-"machine learning": ["machine learning", "ml"],
-"deep learning": ["deep learning"],
-"scikit-learn": ["scikit-learn", "sklearn"],
-"tensorflow": ["tensorflow"],
-"keras": ["keras"],
-"pytorch": ["pytorch"],
+    # Data analysis
+    "pandas": ["pandas"],
+    "numpy": ["numpy"],
+    "scipy": ["scipy"],
+    "matplotlib": ["matplotlib"],
+    "seaborn": ["seaborn"],
+    "excel": ["microsoft excel", "excel"],
+    "power bi": ["power bi"],
+    "tableau": ["tableau"],
 
-"natural language processing": [
-    "natural language processing", "nlp"
-],
-"large language models": [
-    "large language models", "large language model",
-    "llm", "llms"
-],
-"generative ai": ["generative ai", "genai"],
-"retrieval-augmented generation": [
-    "retrieval augmented generation",
-    "retrieval-augmented generation",
-    "rag"
-],
-"langchain": ["langchain"],
-"langgraph": ["langgraph"],
-"sentence transformers": ["sentence transformers"],
+    # AI and machine learning
+    "machine learning": ["machine learning", "ml"],
+    "deep learning": ["deep learning"],
+    "scikit-learn": ["scikit-learn", "sklearn"],
+    "tensorflow": ["tensorflow"],
+    "keras": ["keras"],
+    "pytorch": ["pytorch"],
+    "xgboost": ["xgboost"],
+    "natural language processing": [
+        "natural language processing", "nlp"
+    ],
+    "computer vision": ["computer vision"],
+    "opencv": ["opencv"],
+    "mediapipe": ["mediapipe"],
+    "large language models": [
+        "large language models",
+        "large language model",
+        "llm",
+        "llms",
+    ],
+    "generative ai": ["generative ai", "genai"],
+    "retrieval-augmented generation": [
+        "retrieval augmented generation",
+        "retrieval-augmented generation",
+        "rag",
+    ],
+    "langchain": ["langchain"],
+    "langgraph": ["langgraph"],
+    "sentence transformers": ["sentence transformers"],
+    "transformers": ["transformers", "hugging face transformers"],
+    "reinforcement learning": ["reinforcement learning"],
+    "neural networks": ["neural networks", "neural network"],
+    "feature engineering": ["feature engineering"],
 
-"computer vision": ["computer vision"],
-"opencv": ["opencv"],
-"mediapipe": ["mediapipe"],
+    # Backend and API development
+    "fastapi": ["fastapi"],
+    "flask": ["flask"],
+    "django": ["django"],
+    "node.js": ["node.js", "nodejs"],
+    "express.js": ["express.js", "expressjs"],
+    "spring boot": ["spring boot"],
+    "rest api": ["rest api", "rest apis", "restful api", "restful apis"],
+    "graphql": ["graphql"],
+    "api development": ["api development"],
+    "microservices": ["microservices", "microservice"],
+    "websockets": ["websockets", "web socket"],
 
-"fastapi": ["fastapi"],
-"rest api": ["rest api", "rest apis"],
-"api development": ["api development"],
+    # Frontend development
+    "html": ["html", "html5"],
+    "css": ["css", "css3"],
+    "react": ["react", "react.js", "reactjs"],
+    "angular": ["angular"],
+    "vue.js": ["vue.js", "vuejs"],
+    "next.js": ["next.js", "nextjs"],
+    "tailwind css": ["tailwind css", "tailwind"],
 
-"aws": ["aws"],
-"docker": ["docker"],
+    # Databases and storage
+    "postgresql": ["postgresql", "postgres"],
+    "mysql": ["mysql"],
+    "sqlite": ["sqlite"],
+    "mongodb": ["mongodb", "mongo db"],
+    "redis": ["redis"],
+    "elasticsearch": ["elasticsearch"],
+    "dynamodb": ["dynamodb"],
+    "firebase": ["firebase"],
+
+    # Cloud platforms
+    "aws": ["aws", "amazon web services"],
+    "microsoft azure": ["microsoft azure", "azure"],
+    "google cloud": ["google cloud", "gcp"],
+    "cloud computing": ["cloud computing"],
+
+    # DevOps and infrastructure
+    "docker": ["docker", "containerization"],
+    "kubernetes": ["kubernetes", "k8s"],
+    "ci/cd": ["ci/cd", "continuous integration", "continuous deployment"],
+    "github actions": ["github actions"],
+    "jenkins": ["jenkins"],
+    "terraform": ["terraform"],
+    "linux": ["linux"],
+    "git": ["git"],
+    "github": ["github"],
+
+    # Software engineering fundamentals
+    "object-oriented programming": [
+        "object-oriented programming", "oop"
+    ],
+    "data structures": ["data structures"],
+    "algorithms": ["algorithms"],
+    "system design": ["system design"],
+    "software testing": ["software testing", "software test"],
+    "unit testing": ["unit testing", "unit tests"],
+    "integration testing": ["integration testing"],
+    "pytest": ["pytest"],
+    "debugging": ["debugging"],
+    "agile": ["agile", "agile methodology"],
+    "software development": ["software development"],
+    "design patterns": ["design patterns"],
+
+    # Data engineering
+    "apache spark": ["apache spark", "pyspark"],
+    "apache kafka": ["apache kafka", "kafka"],
+    "etl": ["etl", "extract transform load"],
+    "data pipelines": ["data pipelines", "data pipeline"],
+    "airflow": ["airflow", "apache airflow"],
+    "data engineering": ["data engineering"],
 }
 
 

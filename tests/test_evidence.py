@@ -77,3 +77,23 @@ def test_detects_incomplete_feature_engineering_phrase():
     assert is_likely_truncated(
         "Built a churn prediction pipeline, including preprocessing, feature engineering"
     )
+
+
+def test_detects_incomplete_mapped_to_fragment():
+    assert is_likely_truncated("mapped to actions.")
+
+
+def test_detects_incomplete_converted_to_fragment():
+    assert is_likely_truncated("converted to another format.")
+
+
+def test_accepts_complete_mapped_bullet():
+    assert not is_likely_truncated(
+        "Mapped recognized gestures to application actions."
+    )
+
+
+def test_accepts_complete_fastapi_bullet():
+    assert not is_likely_truncated(
+        "Implemented FastAPI background tasks and added eight tests."
+    )

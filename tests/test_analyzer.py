@@ -69,3 +69,49 @@ def test_does_not_match_partial_skill_words():
 
     assert "python" not in skills
     assert "sql" not in skills
+
+
+def test_detects_software_engineering_skills():
+    text = """
+    Python, React, PostgreSQL, Docker,
+    Kubernetes, REST API and GitHub Actions.
+    """
+
+    skills = extract_skills(text)
+
+    assert "python" in skills
+    assert "react" in skills
+    assert "postgresql" in skills
+    assert "docker" in skills
+    assert "kubernetes" in skills
+    assert "rest api" in skills
+    assert "github actions" in skills
+
+
+def test_detects_missing_software_engineering_skills():
+    resume = "Python and FastAPI experience."
+    job_description = """
+    Python, FastAPI, Docker, Kubernetes,
+    PostgreSQL and React.
+    """
+
+    result = compare_skills(resume, job_description)
+
+    assert "python" in result["matching_skills"]
+    assert "fastapi" in result["matching_skills"]
+
+    assert "docker" in result["missing_skills"]
+    assert "kubernetes" in result["missing_skills"]
+    assert "postgresql" in result["missing_skills"]
+    assert "react" in result["missing_skills"]
+
+
+def test_ignores_unrelated_sales_requirements():
+    job_description = """
+    Enterprise sales, outbound prospecting,
+    pipeline generation and stakeholder mapping.
+    """
+
+    skills = extract_skills(job_description)
+
+    assert skills == []
