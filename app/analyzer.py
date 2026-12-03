@@ -1,52 +1,49 @@
 
 import re
 
-SKILL_KEYWORDS = [
-    # Programming and data
-    "python",
-    "sql",
-    "pandas",
-    "numpy",
-    "git",
+# Canonical skill names mapped to their accepted variations.
+SKILL_ALIASES = {
+    "python": ["python"],
+"sql": ["sql"],
+"pandas": ["pandas"],
+"numpy": ["numpy"],
+"git": ["git"],
 
-    # Machine learning
-    "machine learning",
-    "ml",
-    "deep learning",
-    "scikit-learn",
-    "tensorflow",
-    "keras",
-    "pytorch",
+"machine learning": ["machine learning", "ml"],
+"deep learning": ["deep learning"],
+"scikit-learn": ["scikit-learn", "sklearn"],
+"tensorflow": ["tensorflow"],
+"keras": ["keras"],
+"pytorch": ["pytorch"],
 
-    # AI and NLP
-    "natural language processing",
-    "nlp",
-    "large language models",
-    "llm",
-    "generative ai",
-    "genai",
+"natural language processing": [
+    "natural language processing", "nlp"
+],
+"large language models": [
+    "large language models", "large language model",
+    "llm", "llms"
+],
+"generative ai": ["generative ai", "genai"],
+"retrieval-augmented generation": [
     "retrieval augmented generation",
     "retrieval-augmented generation",
-    "rag",
-    "langchain",
-    "langgraph",
-    "sentence transformers",
+    "rag"
+],
+"langchain": ["langchain"],
+"langgraph": ["langgraph"],
+"sentence transformers": ["sentence transformers"],
 
-    # Computer vision
-    "computer vision",
-    "opencv",
-    "mediapipe",
+"computer vision": ["computer vision"],
+"opencv": ["opencv"],
+"mediapipe": ["mediapipe"],
 
-    # Backend and APIs
-    "fastapi",
-    "rest api",
-    "rest apis",
-    "api development",
+"fastapi": ["fastapi"],
+"rest api": ["rest api", "rest apis"],
+"api development": ["api development"],
 
-    # Cloud and deployment
-    "aws",
-    "docker",
-]
+"aws": ["aws"],
+"docker": ["docker"],
+}
 
 
 def normalize_text(text: str) -> str:
@@ -55,15 +52,21 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
+def contains_skill(text: str, alias: str) -> bool:
+    pattern = r"(?<!\w)" + re.escape(alias) + r"(?!\w)"
+    return bool(re.search(pattern, text))
+
+
 def extract_skills(text: str) -> list[str]:
     normalized_text = normalize_text(text)
     found_skills = []
 
-    for skill in SKILL_KEYWORDS:
-        pattern = r"(?<!\w)" + re.escape(skill) + r"(?!\w)"
-
-        if re.search(pattern, normalized_text):
-            found_skills.append(skill)
+    for canonical_name, aliases in SKILL_ALIASES.items():
+        if any(
+            contains_skill(normalized_text, alias)
+            for alias in aliases
+        ):
+            found_skills.append(canonical_name)
 
     return found_skills
 

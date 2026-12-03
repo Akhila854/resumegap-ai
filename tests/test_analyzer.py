@@ -43,10 +43,10 @@ def test_extracts_ai_ml_skill_variations():
 
     skills = extract_skills(text)
 
-    assert "ml" in skills
-    assert "nlp" in skills
-    assert "genai" in skills
-    assert "rag" in skills
+    assert "machine learning" in skills
+    assert "natural language processing" in skills
+    assert "generative ai" in skills
+    assert "retrieval-augmented generation" in skills
     assert "computer vision" in skills
     assert "fastapi" in skills
     assert "docker" in skills
