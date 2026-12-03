@@ -1,9 +1,11 @@
+
 import os
 import streamlit as st
 import requests
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
+# Read the backend URL from Streamlit secrets or environment variables.
 try:
     API_URL = st.secrets["API_URL"]
 except (KeyError, StreamlitSecretNotFoundError):
@@ -97,28 +99,86 @@ if st.button(
 
                 st.header("Your Analysis")
 
+                # Get the skills detected by the backend.
+                matching_skills = result["matching_skills"]
+                missing_skills = result["missing_skills"]
+
+                # Calculate the technical skill match percentage.
+                total_skills = (
+                    len(matching_skills) + len(missing_skills)
+                )
+
+                if total_skills > 0:
+                    match_percentage = (
+                        len(matching_skills) / total_skills
+                    ) * 100
+
+                    # Display summary metrics.
+                    metric1, metric2, metric3 = st.columns(3)
+
+                    with metric1:
+                        st.metric(
+                            "Skill Match",
+                            f"{match_percentage:.1f}%"
+                        )
+
+                    with metric2:
+                        st.metric(
+                            "Matching Skills",
+                            len(matching_skills)
+                        )
+
+                    with metric3:
+                        st.metric(
+                            "Missing Skills",
+                            len(missing_skills)
+                        )
+
+                    st.progress(
+                        match_percentage / 100,
+                        text=(
+                            f"{match_percentage:.1f}% of recognized "
+                            "technical skills matched"
+                        )
+                    )
+
+                else:
+                    st.info(
+                        "No recognized technical skills were found "
+                        "in the job description."
+                    )
+
+                st.caption(
+                    "This percentage measures recognized technical "
+                    "skill overlap. It is not an overall job suitability score."
+                )
+
+                st.divider()
+
+                # Display matching and missing skills.
                 matching, missing = st.columns(2)
 
                 with matching:
                     st.subheader("✅ Matching Skills")
 
-                    for skill in result["matching_skills"]:
+                    for skill in matching_skills:
                         st.write(f"✓ {skill}")
 
-                    if not result["matching_skills"]:
+                    if not matching_skills:
                         st.write("No matching skills found.")
 
                 with missing:
-                    st.subheader("📌 Skills Not Found in Resume")
+                    st.subheader("📌 Skills Not Detected in Resume")
 
-                    for skill in result["missing_skills"]:
+                    for skill in missing_skills:
                         st.write(f"• {skill}")
 
-                    if not result["missing_skills"]:
+                    if not missing_skills:
                         st.write("No missing skills found.")
 
                 st.divider()
 
+                # Display improved resume bullet points.
                 st.header("Improved Resume Bullet Points")
 
                 for index, bullet in enumerate(
@@ -148,7 +208,7 @@ if st.button(
             except requests.exceptions.ConnectionError:
                 st.error(
                     "Cannot connect to the backend. "
-                    "Please start FastAPI first."
+                    "Please check that the analysis service is running."
                 )
 
             except requests.exceptions.Timeout:
