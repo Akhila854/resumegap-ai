@@ -6,5 +6,3 @@ python-dotenv==1.2.4
 slowapi==0.1.10
 streamlit==1.68.0
 requests==2.34.2
-Bin 2176 -> 310 bytes
-FF FE
