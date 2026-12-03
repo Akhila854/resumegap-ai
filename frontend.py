@@ -176,10 +176,64 @@ if st.button(
                     if not missing_skills:
                         st.write("No missing skills found.")
 
+                
                 st.divider()
 
-                # Display improved resume bullet points.
-                st.header("Improved Resume Bullet Points")
+                # Display categorized job description requirements.
+                st.header("Job Description Breakdown")
+
+                required_skills = result.get("required_skills", [])
+                preferred_skills = result.get("preferred_skills", [])
+                responsibilities = result.get("responsibilities", [])
+                qualifications = result.get("qualifications", [])
+
+                category1, category2 = st.columns(2)
+
+                with category1:
+                    st.subheader("🔴 Required Skills")
+
+                    if required_skills:
+                        for skill in required_skills:
+                            st.write(f"• {skill}")
+                    else:
+                        st.write("No required skills identified.")
+
+                with category2:
+                    st.subheader("⭐ Preferred Skills")
+
+                    if preferred_skills:
+                        for skill in preferred_skills:
+                            st.write(f"• {skill}")
+                    else:
+                        st.write("No preferred skills identified.")
+
+                st.divider()
+
+                category3, category4 = st.columns(2)
+
+                with category3:
+                    st.subheader("📋 Responsibilities")
+
+                    if responsibilities:
+                        for responsibility in responsibilities:
+                            st.write(f"• {responsibility}")
+                    else:
+                        st.write("No responsibilities identified.")
+
+                with category4:
+                    st.subheader("🎓 Qualifications")
+
+                    if qualifications:
+                        for qualification in qualifications:
+                            st.write(f"• {qualification}")
+                    else:
+                        st.write("No qualifications identified.")
+
+                    st.divider()
+
+                    # Display improved resume bullet points.
+                    st.header("Improved Resume Bullet Points")
+
 
                 for index, bullet in enumerate(
                     result["improved_bullets"],

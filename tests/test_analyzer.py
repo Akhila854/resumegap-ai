@@ -1,5 +1,5 @@
 from app.analyzer import compare_skills, extract_skills
-
+from app.analyzer import categorize_job_description
 
 def test_extract_skills():
     text = "I have experience with Python, FastAPI and Docker."
@@ -115,3 +115,53 @@ def test_ignores_unrelated_sales_requirements():
     skills = extract_skills(job_description)
 
     assert skills == []
+
+def test_categorizes_required_and_preferred_skills():
+    job_description = """
+    Required: Python, SQL and machine learning.
+    Nice to have: Docker and AWS.
+    """
+
+    result = categorize_job_description(job_description)
+
+    assert "python" in result["required_skills"]
+    assert "sql" in result["required_skills"]
+    assert "machine learning" in result["required_skills"]
+
+    assert "docker" in result["preferred_skills"]
+    assert "aws" in result["preferred_skills"]
+
+
+def test_categorizes_responsibilities():
+    job_description = """
+    You will develop machine learning models.
+    Responsible for maintaining data pipelines.
+    """
+
+    result = categorize_job_description(job_description)
+
+    assert len(result["responsibilities"]) >= 1
+
+
+def test_categorizes_qualifications():
+    job_description = """
+    Bachelor's degree in Computer Science required.
+    At least 2 years of experience.
+    """
+
+    result = categorize_job_description(job_description)
+
+    assert len(result["qualifications"]) >= 1
+
+
+def test_returns_empty_categories_for_unrecognized_text():
+    result = categorize_job_description(
+        "We are looking for a motivated individual."
+    )
+
+    assert result == {
+        "required_skills": [],
+        "preferred_skills": [],
+        "responsibilities": [],
+        "qualifications": [],
+    }

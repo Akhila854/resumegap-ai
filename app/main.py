@@ -10,7 +10,10 @@ from app.schemas import (
     ResumeAnalysisRequest,
     ResumeAnalysisResponse,
 )
-from app.analyzer import compare_skills
+from app.analyzer import (
+    compare_skills,
+    categorize_job_description,
+)
 from app.ai_service import improve_resume_bullets
 
 
@@ -62,16 +65,26 @@ def analyze_resume(
             analysis_request.job_description,
         )
 
-        # Step 2: Improve existing resume bullet points.
+        # Step 2: Categorize job description requirements.
+        job_categories = categorize_job_description(
+            analysis_request.job_description,
+        )
+
+        # Step 3: Improve existing resume bullet points.
         improved_bullets = improve_resume_bullets(
             analysis_request.resume_text,
         )
 
-        # Step 3: Return all three sections.
+        # Step 4: Return all three sections.
         return {
             "matching_skills": skill_results["matching_skills"],
             "missing_skills": skill_results["missing_skills"],
             "improved_bullets": improved_bullets,
+
+            "required_skills": job_categories["required_skills"],
+            "preferred_skills": job_categories["preferred_skills"],
+            "responsibilities": job_categories["responsibilities"],
+            "qualifications": job_categories["qualifications"],
         }
 
     except Exception:

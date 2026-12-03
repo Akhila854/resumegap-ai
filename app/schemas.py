@@ -25,7 +25,13 @@ class ImprovedBullet(BaseModel):
     evidence: str
 
 
+
 class ResumeAnalysisResponse(BaseModel):
     matching_skills: list[str]
     missing_skills: list[str]
     improved_bullets: list[ImprovedBullet]
+
+    required_skills: list[str] = Field(default_factory=list)
+    preferred_skills: list[str] = Field(default_factory=list)
+    responsibilities: list[str] = Field(default_factory=list)
+    qualifications: list[str] = Field(default_factory=list)
