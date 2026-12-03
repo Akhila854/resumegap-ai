@@ -74,6 +74,32 @@ def contains_unsupported_terms(
     return False
 
 
+def is_generic_statement(text: str) -> bool:
+    """Reject generic personal statements without professional substance."""
+
+    generic_phrases = [
+        "eager to learn",
+        "interested in learning",
+        "passionate about",
+        "enjoy solving problems",
+        "enjoy working in teams",
+        "enjoy working with teams",
+        "collaborative problem solving",
+        "team player",
+        "hardworking",
+        "self-motivated",
+        "quick learner",
+        "strong communication skills",
+    ]
+
+    normalized_text = text.lower()
+
+    return any(
+        phrase in normalized_text
+        for phrase in generic_phrases
+    )
+
+
 def is_meaningful_improvement(
     original_text: str,
     improved_text: str,
@@ -262,6 +288,9 @@ If no evidence can be meaningfully improved, return:
 
         original_text = evidence_by_id[evidence_id]
 
+        if is_generic_statement(original_text):
+           continue
+        
         if contains_unsupported_numbers(
             original_text,
             improved_text,

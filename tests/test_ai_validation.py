@@ -97,3 +97,30 @@ def test_rejects_superficial_synonym_rewrite():
     )
 
     assert not is_meaningful_improvement(original, improved)
+
+
+from app.ai_service import is_generic_statement
+
+
+def test_rejects_eager_to_learn_statement():
+    assert is_generic_statement(
+        "Recent graduate eager to learn emerging technologies."
+    )
+
+
+def test_rejects_passionate_about_statement():
+    assert is_generic_statement(
+        "Passionate about collaborative problem solving."
+    )
+
+
+def test_accepts_technical_project_statement():
+    assert not is_generic_statement(
+        "Built a hand gesture recognition system using MediaPipe and OpenCV."
+    )
+
+
+def test_accepts_quantified_achievement():
+    assert not is_generic_statement(
+        "Authored automated tests with 13/13 tests passing."
+    )
