@@ -2,10 +2,10 @@
 import json
 import os
 import re
+from difflib import SequenceMatcher
 
 from dotenv import load_dotenv
 from groq import Groq
-from difflib import SequenceMatcher
 
 from app.evidence import (
     extract_resume_evidence,
@@ -39,30 +39,30 @@ def contains_unsupported_terms(
     """Flag selected important terms added by the AI."""
 
     important_terms = [
-    "imbalanced",
-    "balanced",
-    "production",
-    "deployed",
-    "deployment",
-    "optimized",
-    "optimization",
-    "real-time",
-    "real time",
-    "scalable",
-    "automated",
-    "automation",
-    "enterprise",
-    "end-to-end",
-    "containerization",
-    "containerized",
-    "remediation",
-    "orchestration",
-    "orchestrates",
-    "similarity search",
-    "vector search",
-    "pipeline",
-    "leadership",
-]
+        "imbalanced",
+        "balanced",
+        "production",
+        "deployed",
+        "deployment",
+        "optimized",
+        "optimization",
+        "real-time",
+        "real time",
+        "scalable",
+        "automated",
+        "automation",
+        "enterprise",
+        "end-to-end",
+        "containerization",
+        "containerized",
+        "remediation",
+        "orchestration",
+        "orchestrates",
+        "similarity search",
+        "vector search",
+        "pipeline",
+        "leadership",
+    ]
 
     original = original_text.lower()
     improved = improved_text.lower()
@@ -98,7 +98,10 @@ def is_meaningful_improvement(
     # Reject rewrites that are too similar.
     return similarity < 0.75
 
+
 def improve_resume_bullets(resume_text: str) -> list[dict]:
+    """Generate evidence-based resume bullet improvements."""
+
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
@@ -120,7 +123,8 @@ bullet points using only the supplied resume evidence.
 
 QUALITY REQUIREMENTS:
 
-1. Every suggestion must provide a meaningful improvement, not merely replace one verb with a synonym.
+1. Every suggestion must provide a meaningful improvement,
+   not merely replace one verb with a synonym.
 2. Improve sentence structure, clarity, specificity, or readability.
 3. Preserve all original metrics, technical details, and factual meaning.
 4. Do not rewrite an already clear and professional bullet just to make a change.
@@ -158,10 +162,10 @@ WHAT TO SKIP:
   adding new information.
 
 IMPORTANT:
+
 A shorter output is better than an invented achievement.
 If a sentence has no meaningful improvement, skip it.
-Do not rewrite a sentence just to replace a word with
-a synonym.
+Do not rewrite a sentence just to replace a word with a synonym.
 
 Return no more than 5 improved bullets.
 
@@ -169,6 +173,7 @@ Resume evidence:
 {json.dumps(evidence, indent=2)}
 
 Return valid JSON in this exact structure:
+
 {{
     "improved_bullets": [
         {{
@@ -179,6 +184,7 @@ Return valid JSON in this exact structure:
 }}
 
 If no evidence can be meaningfully improved, return:
+
 {{
     "improved_bullets": []
 }}
@@ -233,6 +239,7 @@ If no evidence can be meaningfully improved, return:
     }
 
     for bullet in bullets[:5]:
+
         if not isinstance(bullet, dict):
             continue
 
